@@ -1,8 +1,8 @@
 // بزرگی هر اندازه در styles.css است و مقدار ذخیره‌شده در index.html پیش از اولین نمایش خوانده می‌شود.
 export const textSizes = [
-  { id: 'normal', name: 'معمولی' },
+  { id: 'small', name: 'کوچک' },
+  { id: 'normal', name: 'متوسط' },
   { id: 'large', name: 'بزرگ' },
-  { id: 'huge', name: 'خیلی بزرگ' },
 ] as const
 
 export type TextSizeId = (typeof textSizes)[number]['id']

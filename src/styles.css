@@ -45,11 +45,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 /* اندازهٔ نوشته که خواننده در صفحهٔ اول انتخاب می‌کند؛ فراز هم از همین اندازه می‌گیرد (textSize.ts). */
+[data-size='small'] {
+  font-size: 87.5%;
+}
 [data-size='large'] {
   font-size: 115%;
-}
-[data-size='huge'] {
-  font-size: 130%;
 }
 body {
   background: var(--bg);
@@ -75,7 +75,7 @@ button {
   border-radius: 6px;
 }
 [lang='ar'] {
-  font-family: 'Amiri Nahj', 'Vazirmatn Variable', serif;
+  font-family: 'Uthman Taha Nahj', 'Vazirmatn Variable', serif;
 }
 
 @keyframes appear {
@@ -272,14 +272,14 @@ button {
 }
 .text-sizes button {
   height: 48px;
-  font-size: 15px;
+  font-size: 13px;
   border-radius: 0.75rem;
 }
 .text-sizes button:nth-child(2) {
-  font-size: 20px;
+  font-size: 16px;
 }
 .text-sizes button:nth-child(3) {
-  font-size: 25px;
+  font-size: 20px;
 }
 .text-sizes [aria-checked='true'] {
   color: var(--accent);
@@ -382,7 +382,7 @@ button {
   padding: 0;
   /* کمتر از ۱۶ پیکسل، آیفون موقع نوشتن صفحه را بزرگ می‌کند. */
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: max(16px, 1.0625rem);
   color: var(--ink);
   background: none;
   border: 0;

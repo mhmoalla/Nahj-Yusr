@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fa, pieces } from './nahj'
+import { fa, pieces, uthmani } from './nahj'
 
 type Search = (typeof import('./contentSearch'))['findContent']
 let cached: Search | undefined
@@ -32,7 +32,7 @@ export function SearchResults({ query, hasPiece, onOpen, onAbout }: {
       {results.slice(0, limit).map(({ piece, n, kind, preview, arabic }) => (
         <button key={piece + kind + n} onClick={() => kind === 'question' ? onAbout(piece, n) : onOpen(piece, n)}>
           <small>{pieces[piece - 1].name} · {kind === 'question' ? 'پرسش و پاسخ' : (kind === 'part' ? 'از فراز ' : 'فراز ') + fa(n)}</small>
-          <span lang={arabic ? 'ar' : 'fa'}>{preview}</span>
+          <span lang={arabic ? 'ar' : 'fa'}>{arabic ? uthmani(preview) : preview}</span>
         </button>
       ))}
       {results.length > limit && <button className="more-results" onClick={() => setLimit(limit + 12)}>نتیجه‌های بیشتر</button>}

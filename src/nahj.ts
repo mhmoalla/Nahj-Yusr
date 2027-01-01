@@ -1,4 +1,5 @@
 import amiriUrl from '@fontsource/amiri/files/amiri-arabic-400-normal.woff2?url'
+import hafsUrl from 'kfgqpc-uthmanic-script-hafs-regular/arabic.otf?url'
 import amiriMarksUrl from '@fontsource/amiri/files/amiri-latin-400-normal.woff2?url'
 import list from './data/pieces.json'
 
@@ -74,19 +75,26 @@ export const codeOf = (piece: number) => pieces[piece - 1].code
 const ids = new Map(pieces.map((p) => [p.code, p.id]))
 export const pieceOf = (code: string) => ids.get(code)
 
-export const ARABIC_FONT = 'Amiri Nahj'
+export const ARABIC_FONT = 'Uthman Taha Nahj'
+
+/**
+ * فقط برای نمایش، نه در داده و جست‌وجو: سکون در قلم عثمان طاها، مثل مصحف، با نشانهٔ سرِ «خ» نوشته می‌شود؛
+ * نشانهٔ «ص» و «ع» در این قلم نیست و با فاصلهٔ نشکن پیش از خود، از امیری کنار کلمه می‌آید.
+ */
+export const uthmani = (text: string) => text.replaceAll('\u0652', '\u06E1').replace(/[\u0610\u0611]/g, '\u00A0$&')
 
 /** «فراز ۱»، «فرازهای ۲ و ۳»، «فرازهای ۴ تا ۹» */
 export const rangeLabel = ({ from, to }: { from: number; to: number }) =>
   from === to ? `فراز ${fa(from)}` : `فرازهای ${fa(from)} ${to === from + 1 ? 'و' : 'تا'} ${fa(to)}`
 
-/** قلم عربی را بار می‌کند؛ اندازه‌گیری کلمه‌ها فقط بعد از این درست است. */
+/** قلم عثمان طاها را بار می‌کند؛ اندازه‌گیری کلمه‌ها فقط بعد از این درست است. */
 let font: Promise<unknown> | undefined
 export function loadArabicFont() {
-  // نقطه، پرانتز و گیومه در پروندهٔ دوم است.
+  // نقطه، ویرگول، نشانهٔ سؤال و مانند آن‌ها در قلم مصحف نیست یا دایرهٔ سیاه است؛ از امیری می‌آید.
   font ??= Promise.all([
-    new FontFace(ARABIC_FONT, `url(${amiriUrl})`, { unicodeRange: 'U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F' }).load(),
-    new FontFace(ARABIC_FONT, `url(${amiriMarksUrl})`, { unicodeRange: 'U+0000-00FF, U+2010-206F' }).load(),
+    new FontFace(ARABIC_FONT, `url(${hafsUrl})`, { unicodeRange: 'U+0620-06FF, U+200C-200F' }).load(),
+    new FontFace(ARABIC_FONT, `url(${amiriUrl})`, { unicodeRange: 'U+00A0, U+0600-061F' }).load(),
+    new FontFace(ARABIC_FONT, `url(${amiriMarksUrl})`, { unicodeRange: 'U+0000-009F, U+00A1-00FF, U+2010-206F' }).load(),
   ])
     .then((faces) => faces.forEach((face) => document.fonts.add(face)))
     .catch((e) => {
@@ -125,8 +133,9 @@ export async function loadPiece(piece: number): Promise<Piece> {
     },
     farazes: raw.f.map((f, i) => ({
       n: i + 1,
-      end: `﴿${fa(i + 1)}﴾`,
-      words: f.w,
+      // این قلم رقم عربی را خودش در دل گل می‌نویسد.
+      end: (i + 1).toLocaleString('ar-EG', { useGrouping: false }),
+      words: f.w.map(([arabic, ...rest]) => [uthmani(arabic), ...rest] as Word),
       meaning: f.m,
       narration: !!f.r,
       notes: f.n?.map(([from, to, text, source]) => ({ from, to, text, source })),

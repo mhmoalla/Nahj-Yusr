@@ -64,7 +64,7 @@ export function PieceList(props: {
           onMarks={() => { leave(); props.onMarks() }}
           // راه نصب زیر جست‌وجو می‌آید و وسط جست‌وجو دیده نمی‌شود.
           onInstall={() => { setQuery(''); install() }} />
-        <h1 lang="ar">نهج‌البلاغه یُسر</h1>
+        <h1 lang="ar">نهج‌البلاغه يُسر</h1>
         <ThemeMenu />
       </header>
       <p className="home-purpose">فهم آسان سخنان امام علی (ع)</p>

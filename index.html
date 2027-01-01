@@ -17,7 +17,9 @@
         var t = localStorage.getItem('nahj-theme')
         if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'cream' : 'night'
         document.documentElement.dataset.theme = t
-        document.documentElement.dataset.size = localStorage.getItem('nahj-size') || 'normal'
+        var s = localStorage.getItem('nahj-size') || 'normal'
+        // اندازهٔ «خیلی بزرگ» دیگر نیست.
+        document.documentElement.dataset.size = s === 'huge' ? 'large' : s
       } catch (e) {}
     </script>
   </head>

@@ -99,7 +99,7 @@ export function Guide({ topic, onClose }: { topic?: string; onClose: () => void 
       <section id="note" tabIndex={-1}>
         <h2>توضیح</h2>
         <div className="guide-demo">
-          <div className="guide-phrase"><span lang="ar">لِبَاسُ التَّقْوَى</span><i className="dot-explain" /></div>
+          <div className="guide-phrase"><span lang="ar">لِبَاسُ التَّقۡوَى</span><i className="dot-explain" /></div>
           <Gesture motion="up" label="عبارت را بالا بکش" />
         </div>
         <p><i className="dot-explain" /> نقطهٔ رنگی زیر عبارت یعنی توضیح دارد: منظور یک تشبیه، ماجرای پشت جمله یا معرفی یک نام.</p>
