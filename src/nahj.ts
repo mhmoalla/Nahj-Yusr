@@ -11,6 +11,25 @@ export interface Note {
   to: number
   text: string
   source: string
+  /** نمودارهای موضوعی که این عبارت در آن‌هاست؛ عبارتی که فقط نمودار دارد متنش خالی است. */
+  charts?: ChartMark[]
+}
+/** جای یک عبارت در نمودار: path شمارهٔ بخش است و branch برچسب خود فراز */
+export interface ChartMark {
+  id: string
+  title: string
+  path: string
+  branch: string
+}
+/**
+ * یک فراز در نمودار؛ code متن است، مثل «k27»، from اولین کلمهٔ عبارت، label برچسبش، مثل «خشم»،
+ * و action کاری که در آن موقعیت می‌شود، مثل «خویشتن‌داری».
+ */
+export type ChartItem = [code: string, n: number, from: number, text: string, label: string, action?: string]
+/** نمودار یک موضوع: بخش‌ها و فرازهایشان (charts/*.json)؛ همهٔ نمودارها همین یک ساختار را دارند. */
+export interface Chart {
+  title: string
+  branches: { title: string; items: ChartItem[] }[]
 }
 /** ریشه، ساختار یا نکتهٔ لغوی یک کلمه؛ از کلمهٔ from تا to. */
 export interface WordNote {
@@ -75,6 +94,12 @@ export const codeOf = (piece: number) => pieces[piece - 1].code
 const ids = new Map(pieces.map((p) => [p.code, p.id]))
 export const pieceOf = (code: string) => ids.get(code)
 
+/** «خطبهٔ ۲۷، فراز ۳»؛ حکمتِ یک‌فرازی فقط نامش */
+export const itemLabel = ([code, n]: ChartItem) => {
+  const { name, farazes } = pieces[pieceOf(code)! - 1]
+  return farazes > 1 ? `${name}، فراز ${fa(n)}` : name
+}
+
 export const ARABIC_FONT = 'Uthman Taha Nahj'
 
 /**
@@ -119,10 +144,31 @@ interface Raw {
 const files = import.meta.glob<Raw>('./data/[kn][0-9]*.json', { import: 'default' })
 const packs = import.meta.glob<Record<string, Raw>>('./data/h-*.json', { import: 'default' })
 
+const charts = import.meta.glob<Chart>('./data/chart-*.json', { import: 'default' })
+export const loadChart = (id: string) => charts[`./data/chart-${id}.json`]()
+type RawMark = [n: number, from: number, to: number, id: string, title: string, path: string, branch: string]
+/** فهرست نمودارها و عبارت‌هایشان در هر متن؛ کوچک است و همه‌اش یک پرونده است. */
+export const loadCharts = () =>
+  import('./data/charts.json').then((file) => file.default as unknown as { list: [id: string, title: string][]; marks: Record<string, RawMark[] | undefined> })
+
+/** عبارت‌های نمودار را به توضیح همان عبارت می‌چسباند؛ اگر توضیحی نبود، یکی با متن خالی می‌سازد. */
+function withCharts(notes: Note[], marks: RawMark[]) {
+  const all = [...notes]
+  for (const [, from, to, id, title, path, branch] of marks) {
+    const mark = { id, title, path, branch }
+    const i = all.findIndex((n) => n.from === from && n.to === to)
+    if (i < 0) all.push({ from, to, text: '', source: '', charts: [mark] })
+    else all[i] = { ...all[i], charts: [...(all[i].charts ?? []), mark] }
+  }
+  return all
+}
+
 export async function loadPiece(piece: number): Promise<Piece> {
   const { code, kind, number } = pieces[piece - 1]
-  const [raw] = await Promise.all([
+  const [raw, marks] = await Promise.all([
     kind === 'h' ? packs[`./data/h-${Math.floor((number - 1) / 40)}.json`]().then((pack) => pack[code]) : files[`./data/${code}.json`](),
+    // بی نمودار هم متن خوانده می‌شود.
+    loadCharts().then((all) => all.marks[code] ?? [], () => []),
     loadArabicFont(),
   ])
   return {
@@ -138,7 +184,10 @@ export async function loadPiece(piece: number): Promise<Piece> {
       words: f.w.map(([arabic, ...rest]) => [uthmani(arabic), ...rest] as Word),
       meaning: f.m,
       narration: !!f.r,
-      notes: f.n?.map(([from, to, text, source]) => ({ from, to, text, source })),
+      notes: withCharts(
+        (f.n ?? []).map(([from, to, text, source]) => ({ from, to, text, source })),
+        marks.filter((m) => m[0] === i + 1),
+      ),
       grammar: f.g?.map(([from, to, root, text]) => ({ from, to, root, text })),
     })),
   }

@@ -1,13 +1,14 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { FocusEvent, PointerEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { ChartDialog, ChartLinks, type OpenItem } from './ChartDialog'
 import { GoTo } from './GoTo'
 import { hintsLeft, learnHint } from './hints'
 import { rememberPlace } from './lastRead'
 import { readMarks, toggleMark } from './markedFaraz'
 import { metricsFor, paginate, type Metrics, type Page, type Token } from './layout'
 import { NoteText } from './NoteText'
-import { codeOf, fa, loadPiece, pieces, rangeLabel, type Faraz, type Note, type Part, type Piece } from './nahj'
+import { codeOf, fa, loadPiece, pieces, rangeLabel, type ChartMark, type Faraz, type Note, type Part, type Piece } from './nahj'
 import { PieceFacts } from './PieceFacts'
 import { textScale } from './textSize'
 import { syncBrowserBar } from './themes'
@@ -66,8 +67,8 @@ const learn = (key: string) => {
   }
 }
 
-export function Reader(props: { piece: number; startFaraz: number; onAbout: (piece: number) => void; onClose: () => void }) {
-  const { piece, startFaraz, onAbout, onClose } = props
+export function Reader(props: { piece: number; startFaraz: number; onAbout: (piece: number) => void; onJump: OpenItem; onClose: () => void }) {
+  const { piece, startFaraz, onAbout, onJump, onClose } = props
   /** متن‌های بارشده؛ متن قبل و بعد هم وقتی خواننده به مرزشان برسد این‌جا می‌آیند. */
   const [books, setBooks] = useState<Record<number, Piece>>({})
   const [failed, setFailed] = useState<number[]>([])
@@ -105,7 +106,7 @@ export function Reader(props: { piece: number; startFaraz: number; onAbout: (pie
   return (
     <main className="reader" ref={stage}>
       {books[piece] && size && size.w > 0 && (
-        <Pager books={books} failed={failed} load={load} size={size} startPiece={piece} startFaraz={startFaraz} onAbout={onAbout} />
+        <Pager books={books} failed={failed} load={load} size={size} startPiece={piece} startFaraz={startFaraz} onAbout={onAbout} onJump={onJump} />
       )}
       {!books[piece] && failed.includes(piece) && (
         <div className="failed" role="alert">
@@ -140,8 +141,9 @@ function Pager(props: {
   startPiece: number
   startFaraz: number
   onAbout: (piece: number) => void
+  onJump: OpenItem
 }) {
-  const { books, failed, load, size, startPiece, startFaraz, onAbout } = props
+  const { books, failed, load, size, startPiece, startFaraz, onAbout, onJump } = props
   const metrics = useMemo(() => metricsFor(size.w, size.h), [size])
   /** صفحه‌بندی هر متن یک بار حساب می‌شود، وقتی نوبتش برسد. */
   const paged = useMemo(() => new Map<number, ReturnType<typeof paginate>>(), [metrics])
@@ -216,6 +218,12 @@ function Pager(props: {
   const [note, setNote] = useState({
     item: undefined as Note | undefined, grammar: undefined as Grammar[] | undefined, phrase: '', part: -1, on: false, full: false,
   })
+  const charts = note.item?.charts
+  /** نموداری که باز است */
+  const [chart, setChart] = useState<ChartMark>()
+  /** نموداری که خواننده از آن به این فراز آمده است */
+  const [origin] = useState(() => history.state?.chart as ChartMark | undefined)
+  const atOrigin = !!origin && piece === startPiece && page.faraz <= startFaraz && page.to >= startFaraz
   /** عبارتی که توضیحش بعد از برداشتن انگشت هنوز روی صفحه است */
   const held = useRef<HTMLElement[]>([])
   const [hints, setHints] = useState(hintsLeft)
@@ -593,7 +601,7 @@ function Pager(props: {
   const wholeHint = hints.whole && !hints.pull && !liftHint
   const partHint = hints.part && !hints.pull && !liftHint && !hints.whole && !!part
   // در هر فرازی می‌آیند، نه فقط فراز اول: خیلی‌ها با «ادامهٔ خواندن» یا جستجو وسط متن باز می‌کنند.
-  const showHints = !onTitle && !gloss.on && !note.on && (hints.pull || liftHint || wholeHint || partHint || hints.sides)
+  const showHints = !onTitle && !atOrigin && !gloss.on && !note.on && (hints.pull || liftHint || wholeHint || partHint || hints.sides)
   /** بخشی که الان زیر فراز یا در تمام‌صفحه نشان داده می‌شود */
   const shown = parts?.[note.part]
 
@@ -714,6 +722,12 @@ function Pager(props: {
           <div className="explain-text">
             {shown ? <PartText part={shown} /> : note.grammar ? <GrammarText items={note.grammar} /> : <NoteText text={note.item?.text ?? ''} />}
           </div>
+          {note.item && !note.item.text && <ChartPlace marks={charts} />}
+          {charts && (
+            <div className="note-links">
+              <ChartLinks marks={charts} from={atOrigin ? origin : undefined} onOpen={setChart} />
+            </div>
+          )}
         </div>
         <div ref={hintsBox} className={showHints ? 'hints on' : 'hints'} aria-hidden={!showHints}>
           {hints.pull && <p>کلمه را لمس کن؛ معنی‌اش بالای فراز می‌آید.</p>}
@@ -729,6 +743,11 @@ function Pager(props: {
           )}
         </div>
       </div>
+      {atOrigin && !note.on && (
+        <div className="chart-back">
+          <ChartLinks marks={[origin]} from={origin} onOpen={setChart} />
+        </div>
+      )}
       {waiting !== 0 && (
         <p className="waiting" role="status">
           {failed.includes(toward(waiting))
@@ -764,6 +783,14 @@ function Pager(props: {
       {gloss.on && longMeaning && (
         <LongMeaning title={`${pieces[piece - 1].name}، ${rangeLabel(gloss)}`} text={gloss.text} onClose={closeShown} />
       )}
+      {chart && (
+        <ChartDialog
+          mark={chart}
+          at={[codeOf(piece), note.item && held.current[0] ? Number(held.current[0].dataset.faraz) : startFaraz]}
+          onOpen={onJump}
+          onClose={() => setChart(undefined)}
+        />
+      )}
       <FullNote open={note.full} onClose={() => setFull(false)}>
         <div ref={fullBox} className="full-text">
           {shown ? (
@@ -785,7 +812,13 @@ function Pager(props: {
           ) : (
             <>
               <p className="full-phrase" lang="ar">{note.phrase}</p>
-              {note.item && <NoteText text={note.item.text} source={note.item.source} />}
+              {note.item?.text && <NoteText text={note.item.text} source={note.item.source} />}
+              {note.item && !note.item.text && <ChartPlace marks={charts} />}
+              {charts && (
+                <div className="note-links">
+                  <ChartLinks marks={charts} from={atOrigin ? origin : undefined} onOpen={setChart} />
+                </div>
+              )}
             </>
           )}
         </div>
@@ -823,6 +856,15 @@ function fitFont(el: HTMLElement, room: number, min: number) {
   for (let size = parseFloat(getComputedStyle(el).fontSize); el.offsetHeight > room && size > min; size--)
     el.style.fontSize = `${size - 1}px`
   return room
+}
+
+/** عبارتی که توضیحی ندارد: فقط می‌گوید در نمودار کجاست، مثل «صبر: مصیبت» */
+function ChartPlace({ marks = [] }: { marks?: ChartMark[] }) {
+  return marks.map((m) => (
+    <p key={m.id} className="chart-place">
+      {m.title}: <b>{m.branch}</b>
+    </p>
+  ))
 }
 
 /** یک بخش متن: عنوان، فرازهایش، و این‌که چه می‌گوید و به قبلش چه ربطی دارد. */
@@ -949,7 +991,8 @@ const FarazText = memo(function FarazText(props: {
         {line.filter((t) => noteOf(t) === n).map(word)}
         {markedLine(n) === row && (
           <span className="dots">
-            <i className="dot-explain" />
+            {n.text && <i className="dot-explain" />}
+            {n.charts && <i className="dot-chart" />}
           </span>
         )}
       </span>

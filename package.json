@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "vite",
     "phone": "vite --host",
-    "data": "node scripts/build.mjs",
+    "data": "node scripts/build.mjs && node scripts/charts.mjs",
     "check": "node scripts/build.mjs --check",
-    "build": "node scripts/build.mjs && tsc --noEmit && vite build",
+    "build": "npm run data && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

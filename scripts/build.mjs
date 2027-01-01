@@ -5,6 +5,7 @@
  *   node scripts/build.mjs --check k27  فقط سنجیدن یک یا چند متن
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { skeleton } from './skeleton.mjs'
 
 const root = new URL('..', import.meta.url)
 const at = (path) => new URL(path, root)
@@ -17,17 +18,6 @@ const partsOf = (id) => Object.keys(ranges).filter((p) => p.startsWith(id + '.')
 const LIMIT = { نام: 24, موضوع: 45, زمان: 45, معرفی: 220, بخش: 24, 'متن بخش': 175, توضیح: 260, نکته: 150, پرسش: 70, پاسخ: 450 }
 const SOURCE = /^(پیام امام|ابن‌میثم) [۰-۹]+\/[۰-۹]+(–[۰-۹]+)?(، ([۰-۹]+\/)?[۰-۹]+(–[۰-۹]+)?)*$/
 const BOOK = /^(پیام امام|ابن‌میثم): /
-
-/** حروف اصلی کلمه؛ نوشتهٔ بی‌اعراب نویسنده با متن اعراب‌دار با همین مقایسه می‌شود. */
-export const skeleton = (word) =>
-  word
-    .replace(/[\u064B-\u065F\u0670\u0610-\u061Aـ]/g, '')
-    .replace(/[أإآٱا]/g, '')
-    .replace(/[ىیئ]/g, 'ي')
-    .replace(/ک/g, 'ك')
-    .replace(/[ةۀ]/g, 'ه')
-    .replace(/ؤ/g, 'و')
-    .replace(/[^\u0621-\u064A]|ء/g, '')
 
 const count = (text) => [...text].length
 

@@ -45,6 +45,15 @@
   background: var(--veil);
   font-size: 0.875rem;
 }
+.guide .charts {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 0.75rem;
+}
+.guide .charts button {
+  min-height: 4rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
 .guide nav svg, .guide h2, .guide-top, .guide dt, .gesture svg, .guide-info b {
   color: var(--accent);
 }

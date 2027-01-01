@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { installedLabel, installLabel, useInstallItem } from './InstallOffer'
 
-/** منوی گوشهٔ بالا سمت راست صفحهٔ اول: فرازهای نشان‌شده، راهنما، آخرین تغییرات و نصب؛ اگر برنامه نصب است، به‌جای نصب همین را می‌گوید. */
-export function HomeMenu({ onMarks, onGuide, onChanges, onInstall }: {
+/** منوی گوشهٔ بالا سمت راست صفحهٔ اول: فرازهای نشان‌شده، نمودارها، راهنما، آخرین تغییرات و نصب؛ اگر برنامه نصب است، به‌جای نصب همین را می‌گوید. */
+export function HomeMenu({ onMarks, onCharts, onGuide, onChanges, onInstall }: {
   onMarks: () => void
+  onCharts: () => void
   onGuide: () => void
   onChanges: () => void
   onInstall: () => void
@@ -34,6 +35,16 @@ export function HomeMenu({ onMarks, onGuide, onChanges, onInstall }: {
                 <path d="M7 4.5h10v15l-5-4-5 4z" />
               </svg>
               نشان‌شده
+            </button>
+            <button type="button" className="theme" onClick={onCharts}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="12" r="2.5" />
+                <circle cx="6" cy="5.5" r="2" />
+                <circle cx="6" cy="12" r="2" />
+                <circle cx="6" cy="18.5" r="2" />
+                <path d="M15.5 12H8M15.8 10.8Q12 5.5 8 5.5M15.8 13.2Q12 18.5 8 18.5" />
+              </svg>
+              نمودار مفهوم‌ها
             </button>
             <button type="button" className="theme" onClick={onGuide}>
               <svg viewBox="0 0 24 24" aria-hidden="true">

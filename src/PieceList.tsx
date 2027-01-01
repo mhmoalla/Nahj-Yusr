@@ -21,6 +21,7 @@ export function PieceList(props: {
   onGuide: () => void
   onChanges: () => void
   onMarks: () => void
+  onCharts: () => void
 }) {
   const { onOpen, onAbout } = props
   const [query, setQuery] = useState(lastQuery)
@@ -62,6 +63,7 @@ export function PieceList(props: {
       <header className="home-head">
         <HomeMenu onGuide={() => { leave(); props.onGuide() }} onChanges={() => { leave(); props.onChanges() }}
           onMarks={() => { leave(); props.onMarks() }}
+          onCharts={() => { leave(); props.onCharts() }}
           // راه نصب زیر جست‌وجو می‌آید و وسط جست‌وجو دیده نمی‌شود.
           onInstall={() => { setQuery(''); install() }} />
         <h1 lang="ar">نهج‌البلاغه يُسر</h1>
