@@ -1,0 +1,126 @@
+import { useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { fa } from './nahj'
+import { latinDigits } from './search'
+
+/**
+ * نام متن و شمارهٔ فراز در بالای صفحه؛ با لمسش کادری باز می‌شود که شمارهٔ فراز را می‌گیرد و به آن می‌رود.
+ * نشان کردن فراز هم همین‌جاست تا دکمه‌ای به صفحهٔ فراز اضافه نشود.
+ */
+export function GoTo(props: {
+  count: number
+  hidden: boolean
+  /** فرازهای این صفحه */
+  from: number
+  to: number
+  /** فرازهای نشان‌شدهٔ این متن */
+  marked?: number[]
+  onMark: (faraz: number) => void
+  onGo: (faraz: number) => void
+  children: ReactNode
+}) {
+  const { count, hidden, from, to, marked, onMark, onGo, children } = props
+  const [text, setText] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const faraz = Number(text)
+  const ok = faraz >= 1 && faraz <= count
+  const isMarked = (n: number) => !!marked?.includes(n)
+  // کادر بسته می‌شود تا رنگی شدن شمارهٔ فراز دیده شود.
+  const mark = (n: number) => {
+    dialog.current!.close()
+    onMark(n)
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="where-button"
+        aria-haspopup="dialog"
+        title="رفتن به فراز دیگر یا نشان کردن فراز"
+        disabled={hidden}
+        onClick={() => {
+          setText('')
+          // درون همین لمس، وگرنه آیفون صفحه‌کلید را باز نمی‌کند.
+          dialog.current!.showModal()
+          input.current!.focus()
+        }}
+      >
+        {children}
+      </button>
+
+      <dialog
+        ref={dialog}
+        className="goto"
+        aria-label="رفتن به فراز یا نشان کردن آن"
+        // چپ و راستِ صفحه‌کلید این‌جا نباید فراز را ورق بزند.
+        onKeyDown={(e) => e.stopPropagation()}
+        // فرم همهٔ کادر را پر می‌کند؛ پس لمس خود dialog یعنی بیرون کادر.
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        // مرورگر دور دکمه‌ای که کادر را باز کرده خط می‌کشد؛ روی صفحهٔ فراز نماند.
+        onClose={() => (document.activeElement as HTMLElement | null)?.blur()}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!ok) return
+            dialog.current!.close()
+            onGo(faraz)
+          }}
+        >
+          <label htmlFor="goto-faraz">برو به فراز</label>
+          <input
+            ref={input}
+            id="goto-faraz"
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="go"
+            autoComplete="off"
+            placeholder={`۱ تا ${fa(count)}`}
+            aria-describedby="goto-error"
+            value={text && fa(faraz)}
+            onChange={(e) => setText(latinDigits(e.target.value).replace(/\D/g, '').slice(0, 3))}
+          />
+          <button type="submit" disabled={!ok}>
+            برو
+          </button>
+          <p id="goto-error" role="status">
+            {text && !ok && `این متن ${fa(count)} فراز دارد.`}
+          </p>
+        </form>
+        {/* فوکوس از جای شماره نمی‌رود تا صفحه‌کلید وسط لمس بسته نشود و لمس هدر نرود. */}
+        <div className="goto-mark" onMouseDown={(e) => e.preventDefault()}>
+          {from === to ? (
+            <button type="button" className="goto-mark-one" aria-pressed={isMarked(from)} onClick={() => mark(from)}>
+              <MarkIcon />
+              {isMarked(from) ? 'برداشتن نشان این فراز' : 'نشان کردن این فراز'}
+            </button>
+          ) : (
+            <>
+              <p id="goto-mark-label">
+                <MarkIcon />
+                نشان کردن فراز
+              </p>
+              <div role="group" aria-labelledby="goto-mark-label">
+                {Array.from({ length: to - from + 1 }, (_, i) => from + i).map((n) => (
+                  <button key={n} type="button" aria-pressed={isMarked(n)} onClick={() => mark(n)}>
+                    {fa(n)}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+function MarkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 4.5h10v15l-5-4-5 4z" />
+    </svg>
+  )
+}

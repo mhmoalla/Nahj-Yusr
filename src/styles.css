@@ -1,0 +1,1728 @@
+:root {
+  --bg: #101413;
+  --ink: #cbd0c9;
+  --soft: #8d9790;
+  --rule: #232b29;
+  --accent: #79c9b6;
+  /* نقطهٔ زیر عبارتی که توضیح دارد */
+  --explain: #e0a95c;
+  /* طاق صفحهٔ اول: خط‌ها و زمینهٔ بیرون طاق */
+  --gold: #6f9f92;
+  --corner: #17201e;
+  /* سفید شفاف: زمینهٔ جستجو */
+  --veil: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+[data-theme='cream'] {
+  --bg: #f3efe2;
+  --ink: #25302d;
+  --soft: #5f6b66;
+  --rule: #dcd8c6;
+  --accent: #12695b;
+  --explain: #b96a10;
+  --gold: #5d9486;
+  --corner: #e2e6d6;
+  --veil: rgb(255 255 255 / 0.55);
+  color-scheme: light;
+}
+[data-theme='navy'] {
+  --bg: #0e2033;
+  --ink: #ece8da;
+  --soft: #a5b0b8;
+  --rule: #263a50;
+  --accent: #e6c583;
+  --explain: #7cc6e6;
+  --gold: #9c9a78;
+  --corner: #152a41;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+/* اندازهٔ نوشته که خواننده در صفحهٔ اول انتخاب می‌کند؛ فراز هم از همین اندازه می‌گیرد (textSize.ts). */
+[data-size='large'] {
+  font-size: 115%;
+}
+[data-size='huge'] {
+  font-size: 130%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Vazirmatn Variable', Tahoma, sans-serif;
+  line-height: 1.7;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+[lang='ar'] {
+  font-family: 'Amiri Nahj', 'Vazirmatn Variable', serif;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ——— فهرست متن‌ها ——— */
+
+.home {
+  /* عرض طاق؛ در صفحهٔ بزرگ از این بیشتر نمی‌شود */
+  --arch: min(100vw, 34rem);
+  isolation: isolate;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: env(safe-area-inset-top) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  animation: appear 0.3s ease-out;
+}
+/* نسبت به خود صفحه جا می‌گیرد تا زمینه‌اش از لبه تا لبه برسد. */
+.arch {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  padding-top: env(safe-area-inset-top);
+  background: var(--corner);
+}
+.arch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  opacity: 0.16;
+  mask: url('./crackle.svg') 0 0 / 130px;
+}
+/* در صفحهٔ پهن، پای طاق با یک خط تا دو لبهٔ صفحه می‌رود. */
+.arch::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5px;
+  background: var(--gold);
+}
+.arch svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: var(--arch);
+  overflow: visible;
+  margin-inline: auto;
+}
+.arch-inside {
+  fill: var(--bg);
+}
+.arch-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.arch-gold {
+  fill: var(--gold);
+}
+
+.home-head {
+  position: relative;
+  height: calc(var(--arch) * 0.297);
+}
+/* اسم میان نقش گل و پای طاق می‌نشیند. */
+.home-head h1 {
+  position: absolute;
+  inset: 82.5% 0 auto;
+  translate: 0 -50%;
+  font-size: calc(var(--arch) * 0.096);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+}
+/* زیرعنوان نام برنامه؛ جابه‌جایی‌اش آن را درست وسط لبهٔ حروف نام و کادر جستجو می‌آورد. */
+.home-purpose {
+  translate: 0 0.55rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.theme-menu {
+  position: absolute;
+  top: 0.25rem;
+  inset-inline-end: -11px;
+}
+.home-menu {
+  inset-inline: -11px auto;
+}
+.address-label,
+.search-status,
+.matches h2 {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  margin: 1.25rem 0 0.25rem;
+}
+.matches {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+.matches button {
+  display: grid;
+  width: 100%;
+  text-align: start;
+  padding: 0.85rem 0;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.matches small, .more-results {
+  color: var(--accent);
+}
+.matches [lang='ar'] {
+  font-family: inherit;
+  font-size: 1.125rem;
+}
+.matches .more-results {
+  justify-content: center;
+  border-bottom: 0;
+}
+.theme-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s;
+}
+.theme-button[aria-expanded='true'] {
+  color: var(--accent);
+}
+.theme-menu svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-menu .theme-button circle {
+  fill: currentColor;
+  stroke: none;
+}
+/* هر دو بالاتر از جستجوی چسبیده‌اند. */
+.theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+.themes {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  inset-inline-end: 11px;
+  z-index: 3;
+  width: 11rem;
+  padding: 0.375rem;
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.3);
+  animation: appear 0.15s ease-out;
+}
+.theme {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.theme-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--soft);
+}
+.theme svg {
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+/* سه اندازهٔ نوشته، زیر رنگ‌ها. خود دکمه‌ها با انتخاب اندازه بزرگ و کوچک نمی‌شوند. */
+.text-sizes {
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+}
+.text-sizes button {
+  height: 48px;
+  font-size: 15px;
+  border-radius: 0.75rem;
+}
+.text-sizes button:nth-child(2) {
+  font-size: 20px;
+}
+.text-sizes button:nth-child(3) {
+  font-size: 25px;
+}
+.text-sizes [aria-checked='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.touch-sound {
+  margin-top: 0.375rem;
+  border-top: 1px solid var(--rule);
+}
+.switch {
+  margin-inline-start: auto;
+  width: 36px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--soft);
+  transition: background 0.2s;
+}
+.switch::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: translate 0.2s;
+}
+[aria-checked='true'] > .switch {
+  background: var(--accent);
+}
+/* راست‌به‌چپ: روشن یعنی سمت چپ */
+[aria-checked='true'] > .switch::before {
+  translate: -16px;
+}
+
+.home-menu .themes {
+  inset-inline: 11px auto;
+}
+.home-menu .theme svg {
+  margin-inline-start: 0;
+}
+
+/* فاصلهٔ سربرگ تا جستجو؛ وقتی از صفحه بیرون رفت، جستجو چسبیده است. */
+.search-mark {
+  height: 0.5rem;
+}
+/* با پایین‌رفتن فهرست بالای صفحه می‌ماند. زمینه‌اش پُر است تا ردیف‌ها از زیرش پیدا نباشند. */
+.search-bar {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 1;
+  margin-inline: -1.25rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--bg);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.2s;
+}
+.search-bar[data-stuck] {
+  box-shadow: 0 1px 0 var(--rule);
+}
+/* زیر نوار وضعیت گوشی هم پوشیده می‌ماند. */
+.search-bar[data-stuck]::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+}
+.search {
+  max-width: 28rem;
+  height: 3rem;
+  margin-inline: auto;
+  padding-inline-start: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--soft);
+  background: var(--veil);
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 1.5rem;
+  transition: border-color 0.2s;
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  /* کمتر از ۱۶ پیکسل، آیفون موقع نوشتن صفحه را بزرگ می‌کند. */
+  font: inherit;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+.search input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+/* تنها جای پررنگ صفحه: کاری که خواننده بیشتر وقت‌ها برایش آمده است */
+.resumes {
+  max-width: 28rem;
+  margin: 0.25rem auto 0;
+}
+/* هر بار یک کارت؛ با کشیدن به راست جای قبل‌تر می‌آید، مثل ورق زدن فرازها. */
+.resume-rail {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 1.5rem;
+}
+.resume-rail::-webkit-scrollbar {
+  display: none;
+}
+.resume-dots {
+  display: flex;
+  justify-content: center;
+}
+.resume-dots button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.resume-dots button::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--soft);
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.resume-dots [aria-current]::before {
+  background: var(--accent);
+  opacity: 1;
+}
+.resume {
+  flex: none;
+  width: 100%;
+  min-height: 4.5rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 0.5rem 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-content: center;
+  align-items: center;
+  /* نام متن این‌جا، نوشتهٔ جستجو و نام‌های فهرست همه از یک خط شروع می‌شوند. */
+  column-gap: 0.5rem;
+  text-align: start;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border-radius: 1.5rem;
+  transition: background-color 0.2s;
+}
+.resume:focus-visible {
+  outline-offset: -2px;
+  border-radius: 1.5rem;
+}
+.resume:active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.resume svg {
+  grid-row: span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.resume-mark {
+  fill: var(--accent);
+}
+.resume-go {
+  grid-area: 1 / 3 / span 2;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resume-label {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+/* نام متن و فراز کنار هم: یک نشانی، در یک نگاه */
+.resume-where {
+  grid-area: 2 / 2;
+  min-width: 0;
+  display: flex;
+  /* با نوشتهٔ خیلی بزرگ روی گوشی باریک، فراز و صفحه با هم به خط بعد می‌روند. */
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+.resume-name {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+.resume-faraz {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.resume-faraz::before {
+  content: '·';
+  margin-inline-end: 0.5rem;
+  color: var(--soft);
+}
+/* پیشنهاد نصب: هم‌عرض جستجو، ولی بی‌زمینه تا از «ادامهٔ خواندن» کم‌رنگ‌تر باشد */
+.install {
+  max-width: 28rem;
+  margin: 0.25rem auto 0;
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
+}
+.install-button {
+  min-height: 3rem;
+  padding-inline-start: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: start;
+}
+.install-close {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+.install svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-button svg {
+  color: var(--accent);
+}
+.install-help {
+  grid-column: 1 / -1;
+  padding: 0 1rem 0.5rem;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.install-progress {
+  grid-column: 1 / -1;
+  padding: 0.25rem 1rem 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.install-progress > div {
+  height: 5px;
+  margin-bottom: 0.375rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.install-progress span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width linear;
+}
+.install-spinner {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.install-chrome {
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.install-help ol {
+  padding-inline-start: 1.25rem;
+  list-style: persian;
+}
+.install-help svg {
+  display: inline;
+  vertical-align: -0.2em;
+  color: var(--accent);
+}
+/* خبر به‌روز شدن: مثل پیشنهاد نصب بی‌زمینه، تا زیاد در چشم نباشد */
+.update {
+  margin-bottom: 0.25rem;
+}
+.update b {
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 600;
+}
+.no-piece:not(:empty) {
+  margin-top: 2.5rem;
+  color: var(--soft);
+  text-align: center;
+}
+
+.pieces {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  column-gap: 2.5rem;
+}
+.pieces li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* خط از زیر نام شروع می‌شود، تا شماره‌ها ستون جدا بمانند. */
+.pieces li::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  inset-inline-start: 2.75rem;
+  height: 1px;
+  background: var(--rule);
+}
+.pieces li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.5rem;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: start;
+}
+/* لمس ردیف: نام بی‌درنگ رنگ می‌گیرد تا پیش از بازشدن متن معلوم باشد لمس گرفته است. */
+.pieces li > button:first-child:active .piece-name {
+  color: var(--accent);
+  transition-duration: 0s;
+}
+/* نشانهٔ ⓘ صفحهٔ «دربارهٔ متن» را باز می‌کند. جای لمسش همهٔ بلندی ردیف است،
+   و خود نشانه با لبهٔ کارت‌های بالا هم‌خط می‌شود. */
+.piece-about {
+  flex: none;
+  align-self: stretch;
+  width: 2.75rem;
+  /* دایرهٔ نشانه کمی از قاب خودش کوچک‌تر است؛ این مقدار لبهٔ دیدنی‌اش را به لبهٔ صفحه می‌رساند. */
+  margin-inline-end: -0.9rem;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+.piece-about svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.piece-about .piece-about-dot {
+  fill: currentColor;
+  stroke: none;
+}
+.piece-about:active {
+  color: var(--accent);
+}
+/* شماره به لبهٔ صفحه می‌چسبد، تا فاصلهٔ دو طرف فهرست برابر باشد. */
+.piece-n {
+  color: var(--accent);
+  font-size: 0.9375rem;
+}
+.piece-name {
+  transition: color 0.2s;
+  font-size: 1.5rem;
+  line-height: 1.6;
+}
+.piece-count {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+/* متن بی‌«درباره» جای نشانه را خالی می‌گذارد تا ستون تعداد فراز صاف بماند. */
+.pieces button:only-child .piece-count {
+  margin-inline-end: 1.85rem;
+}
+/* جستجوی «بقره ۲۵۵»: متن از همین فراز باز می‌شود */
+.piece-faraz {
+  color: var(--accent);
+}
+/* پایان فهرست: معنی‌ها و توضیح‌ها از کجا آمده‌اند */
+.home-foot {
+  margin-top: 2rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ——— صفحهٔ فراز ——— */
+
+.reader {
+  position: fixed;
+  inset: 0 0 auto;
+  /* همان جایی که الان دیده می‌شود؛ با svh وقتی نوار مرورگر بسته است پایین صفحه خالی می‌ماند. */
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  animation: appear 0.35s ease-out;
+}
+/* همهٔ لمس‌ها دست خود برنامه است؛ مرورگر نه اسکرول می‌کند و نه متن را انتخاب. */
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  contain: layout style;
+}
+/* کنار کلمه‌ها هنوز کادر فراز است: لمسی که کمی کنار کلمه بخورد صفحه را ورق نمی‌زند. */
+.faraz {
+  padding-inline: 0.75rem;
+}
+.line {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.word {
+  display: block;
+  cursor: grab;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    opacity 0.2s,
+    color 0.2s;
+}
+/* نقطهٔ رنگی زیر عبارتی که توضیح یا شأن نزول دارد؛ پایین‌تر از نقطه و زیر حرف‌ها. */
+.noted {
+  position: relative;
+  display: flex;
+}
+.dots {
+  position: absolute;
+  inset: auto 0 0.04em;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+.dot-explain {
+  background: var(--explain);
+}
+.end,
+.more {
+  color: var(--soft);
+}
+/* فرازی که خواننده نشانش کرده است */
+.end.marked {
+  color: var(--accent);
+}
+/* با قلم فارسی، تا با متن فراز اشتباه نشود */
+.more {
+  font-family: 'Vazirmatn Variable', Tahoma, sans-serif;
+  text-align: center;
+}
+.pulling .word,
+.pulling .end,
+.pulling .more {
+  opacity: 0.35;
+}
+/* انگشت برداشته شده و معنی یا توضیح مانده است: بقیهٔ فراز باید کنارش خوانا بماند. */
+.pulling.resting .word,
+.pulling.resting .end,
+.pulling.resting .more {
+  opacity: 0.6;
+}
+.pulling .word.pulled {
+  opacity: 1;
+  color: var(--accent);
+  cursor: grabbing;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+/* فاصلهٔ میان لبهٔ بالای گوشی و فراز. دکمهٔ برگشت و بلندگو ۴۸ پیکسلِ بالای آن را گرفته‌اند؛
+   ترجمه وسط آنچه زیر دکمه‌ها می‌ماند می‌نشیند، تا به چشم وسط بیاید. */
+.above {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(max(0.5rem, env(safe-area-inset-top)) + 3rem) 1.25rem 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+/* معنی بلند در گوشی کوچک زیر دکمه‌ها جا نمی‌شود: میان دو دکمه هم می‌رود. */
+.above.tight {
+  padding: max(0.5rem, env(safe-area-inset-top)) 3.75rem 0;
+}
+.gloss {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.18s,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gloss.on {
+  opacity: 1;
+  transform: none;
+}
+/* توضیح افزوده: کوچک‌تر و کم‌رنگ‌تر از معنی، و تا بشود یک‌تکه در یک خط */
+.gloss .note {
+  display: inline-block;
+  font-size: 0.72em;
+  font-weight: 400;
+  color: var(--soft);
+}
+/* توضیحی که وسط جمله است، در همان خط می‌ماند */
+.gloss .note.mid {
+  display: inline;
+}
+/* معنی همهٔ فراز: یک جملهٔ بلند است، نه یک عبارت کوتاه */
+.gloss.whole {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.gloss.whole .note {
+  display: inline;
+  font-size: 0.85em;
+}
+.long-meaning {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: none;
+  outline: none;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0 1.5rem max(2rem, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.long-meaning[open] {
+  display: flex;
+  flex-direction: column;
+}
+.long-meaning button {
+  position: sticky;
+  top: 0;
+  text-align: start;
+  background: var(--bg);
+  padding: max(1rem, env(safe-area-inset-top)) 0 1rem;
+  color: var(--accent);
+}
+.long-meaning article {
+  margin: auto;
+  max-width: 32rem;
+  font-size: 1.25rem;
+  line-height: 2;
+}
+.long-meaning h2 {
+  color: var(--soft);
+  font-size: 1rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+/* فاصلهٔ میان فراز و لبهٔ پایین گوشی؛ جای توضیح عبارت */
+.below {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.25rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.below > * {
+  grid-area: 1 / 1;
+}
+.explain {
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.18s,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.explain[data-on='true'] {
+  opacity: 1;
+  transform: none;
+}
+/* متن ادامه دارد. فقط متن محو می‌شود تا «فراز مرتبط» همیشه دیده شود. */
+.explain.cut {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+}
+.explain.cut .explain-text {
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.explain p + p {
+  margin-top: 0.3em;
+}
+.tafsir {
+  color: var(--nozul);
+  font-weight: 700;
+}
+.tafsir {
+  color: var(--explain);
+}
+/* ریشه و نکتهٔ یک کلمه: خود کلمه، ریشه کنارش و نکته زیرش */
+.grammar-head {
+  color: var(--soft);
+}
+.grammar-head b {
+  margin-inline-end: 0.4em;
+  color: var(--accent);
+  font-size: 1.3em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.explain .grammar-head + p {
+  margin-top: 0;
+}
+.map {
+  --line: color-mix(in srgb, var(--ink) 55%, var(--bg));
+  --seen: color-mix(in srgb, var(--accent) 75%, var(--bg));
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-inline: -1.25rem;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.map:active {
+  cursor: grabbing;
+}
+.map-world,
+.map-world > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.map-world {
+  transform-origin: 0 0;
+}
+.map-world > svg {
+  overflow: visible;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.map-world > svg .open > :first-child,
+.map-world > svg .seen {
+  stroke: var(--accent);
+}
+/* خانه‌ها با حرکت از لبهٔ راستشان، یعنی از سمت مادرشان، بزرگ می‌شوند. */
+.map-root,
+.map-part,
+.map-node {
+  width: max-content;
+  transform-origin: 100% 50%;
+}
+.map-root {
+  z-index: 2;
+  min-width: 4.75rem;
+  padding: 1rem 0.75rem;
+  color: var(--bg);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--accent);
+  border-radius: 3rem;
+}
+/* جای لمس کمی از خود خانه بزرگ‌تر است، چون نقشه معمولاً کوچک‌تر از اندازهٔ واقعی دیده می‌شود. */
+.map-part::after,
+.map-node::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.map-part {
+  z-index: 1;
+  min-height: 48px;
+  padding: 0.375rem 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 1.5rem;
+}
+.map-part svg {
+  flex: none;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.75;
+}
+.map-part .plus {
+  transform-origin: 8px 8px;
+  transition: scale 0.25s;
+}
+.map-part[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+}
+.map-part[aria-expanded='true'] .plus {
+  scale: 1 0;
+}
+.map-part.here {
+  color: var(--accent);
+  font-weight: 600;
+}
+.map-node {
+  min-height: 44px;
+  padding: 0.375rem 0.5rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.map-node b {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.map-node small {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+/* فرازی که خواننده باز کرده. روی زمینهٔ کرم رنگ کامل لازم است تا فرقش دیده شود. */
+[data-theme='cream'] .map {
+  --seen: var(--accent);
+}
+.map-node.seen {
+  border-color: var(--seen);
+}
+.map-part:active,
+.map-node:active {
+  background: color-mix(in srgb, var(--accent) 24%, var(--bg));
+}
+.map-node[aria-current] small {
+  color: var(--ink);
+}
+.map-node[aria-current] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+}
+.map-node[aria-current] b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.map-node[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+/* فراز شاخه؛ بیرون از زوم است تا نوشته‌اش همیشه خوانا باشد. */
+.map-card {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: 0;
+  max-width: 34rem;
+  margin-inline: auto;
+  cursor: auto;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  border-top: 1px solid var(--accent);
+  border-radius: 1rem 1rem 0 0;
+  animation: rise 0.28s ease-out;
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+.map-card button {
+  position: relative;
+  width: 100%;
+  padding: 0.625rem 2.75rem max(0.875rem, env(safe-area-inset-bottom));
+  color: var(--ink);
+  line-height: 1.8;
+  text-align: center;
+  text-wrap: pretty;
+}
+.map-card button:active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.map-card svg {
+  position: absolute;
+  inset-inline-end: 0.875rem;
+  top: calc(50% - 11px);
+  color: var(--accent);
+}
+.only-heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.map-card .map-at {
+  display: block;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.map-card small {
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+/* بخش متن: عنوان، و کم‌رنگ‌تر کنارش این‌که کدام فرازهاست */
+.part-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.part-range {
+  color: var(--soft);
+  font-size: 0.85em;
+}
+/* توضیح در کل صفحه، برای خواندن با تمرکز؛ از پایین بالا می‌آید. */
+.full {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  visibility: hidden;
+  transform: translate3d(0, 100%, 0);
+  transition:
+    transform 0.36s cubic-bezier(0.22, 0.8, 0.24, 1),
+    visibility 0s 0.36s;
+}
+.full.on {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.36s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.full-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* جعبهٔ پیمایشی none را از .full نمی‌گیرد؛ بی این، گوشی کشیدن را خودش برمی‌دارد و صفحه پایین نمی‌رود. */
+  touch-action: none;
+  padding: max(2rem, env(safe-area-inset-top)) 1.5rem max(3.5rem, env(safe-area-inset-bottom));
+}
+.full-text {
+  flex: none;
+  margin: auto;
+  width: 100%;
+  max-width: 34rem;
+  font-size: 1.5rem;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.full-text p + p {
+  margin-top: 0.7em;
+}
+.full-text .full-phrase {
+  width: fit-content;
+  margin-inline: auto;
+  color: var(--soft);
+  font-size: 1.35em;
+  line-height: 1.8;
+  text-align: center;
+  text-wrap: balance;
+}
+.note-source {
+  display: block;
+  margin-top: 0.3em;
+  color: var(--soft);
+  font-size: clamp(0.875rem, 0.75em, 1rem);
+  line-height: 1.7;
+}
+/* سیاق در کل صفحه: بخش قبل و بعد کم‌رنگ، بخشِ همین فراز پررنگ */
+.around > div {
+  opacity: 0.5;
+}
+.around > .here {
+  opacity: 1;
+}
+.around > div + div {
+  margin-top: 0.9em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+}
+.full-text .around p + p {
+  margin-top: 0.15em;
+}
+/* در صفحهٔ کوچک: از بخش قبل و بعد فقط عنوان می‌ماند */
+.brief .around > div:not(.here) p + p {
+  display: none;
+}
+.full-hint {
+  position: absolute;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom));
+  color: var(--soft);
+  text-align: center;
+  background: var(--bg);
+  pointer-events: none;
+}
+.hints {
+  max-width: 19rem;
+  color: var(--soft);
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hints.on {
+  opacity: 1;
+}
+.hints p + p {
+  margin-top: 0.5rem;
+}
+
+/* صفحهٔ عنوان، میان آخر یک متن و فراز اول متن بعد */
+.piece-title {
+  width: min(22rem, 100vw - 2.5rem);
+}
+.piece-title h1 {
+  margin-bottom: 1.25rem;
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.piece-title > p,
+.about-head > p {
+  color: var(--soft);
+  text-align: center;
+}
+/* گوشی افقی: نام کوچک‌تر تا مشخصات و لینک زیرش جا شوند. */
+@media (max-height: 24rem) {
+  .piece-title h1 {
+    font-size: 2.25rem;
+    line-height: 1.6;
+  }
+}
+/* به صفحهٔ «دربارهٔ متن» می‌رود؛ برگشت از آن به همین‌جاست. */
+.piece-more {
+  min-height: 48px;
+  margin: 0.5rem auto 0;
+  padding-inline: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+/* متن آن سمت هنوز نرسیده است. کمی دیرتر پیدا می‌شود تا در اینترنت خوب چشمک نزند. */
+.waiting {
+  position: absolute;
+  inset: auto 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+  color: var(--soft);
+  text-align: center;
+  pointer-events: none;
+  animation: appear 0.3s 0.4s both;
+}
+
+.back {
+  position: absolute;
+  top: max(0.5rem, env(safe-area-inset-top));
+  inset-inline-start: 0.5rem;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+/* هم‌ردیف دکمهٔ برگشت؛ وقتی ترجمه می‌آید کنار می‌رود تا جا برای آن باز شود. */
+.where {
+  position: absolute;
+  inset: max(0.5rem, env(safe-area-inset-top)) 3.75rem auto;
+  min-height: 48px;
+  display: grid;
+  place-content: center;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.where.off {
+  opacity: 0;
+}
+/* نوشته و کمی از دو طرفش لمس می‌شود؛ بیرون از آن مثل بقیهٔ صفحه جای ورق زدن است. */
+.where-button {
+  min-width: 48px;
+  min-height: 56px;
+  padding-inline: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 0.4rem;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.where-button:disabled {
+  pointer-events: none;
+}
+/* نشانهٔ این‌که شمارهٔ فراز لمس می‌شود */
+.where-button svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  align-self: center;
+  margin-inline-start: -0.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* بالای صفحه می‌آید تا صفحه‌کلید گوشی رویش نیفتد. */
+.goto {
+  position: fixed;
+  inset: calc(max(0.5rem, env(safe-area-inset-top)) + 3.75rem) 0 auto;
+  width: min(20rem, 100vw - 2rem);
+  margin-inline: auto;
+  padding: 0;
+  /* .where لمس را رد می‌کند و کادر آن را به ارث می‌برد. */
+  pointer-events: auto;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.3);
+}
+.goto[open] {
+  animation: appear 0.15s ease-out;
+}
+.goto::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.goto form {
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 0.625rem;
+}
+.goto input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 1.25rem;
+  text-align: center;
+  color: var(--ink);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 0.75rem;
+  outline: 0;
+}
+.goto input:focus {
+  border-color: var(--accent);
+}
+.goto input::placeholder {
+  color: var(--soft);
+  font-size: 1rem;
+  opacity: 1;
+}
+.goto button {
+  height: 44px;
+  padding-inline: 1.25rem;
+  color: var(--bg);
+  font-weight: 600;
+  background: var(--accent);
+  border-radius: 0.75rem;
+}
+.goto button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.goto p {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  text-align: center;
+}
+.goto p:not(:empty) {
+  margin-top: 0.5rem;
+}
+/* نشان کردن فراز، زیر «برو به فراز»؛ دکمه‌ها همهٔ پهنای کادر را می‌گیرند تا با یک لمس بخورند. */
+.goto-mark {
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--rule);
+}
+.goto-mark svg {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.goto-mark-one[aria-pressed='true'] svg {
+  fill: var(--accent);
+}
+.goto .goto-mark p {
+  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.goto-mark div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr));
+  gap: 0.5rem;
+}
+.goto .goto-mark button {
+  height: 56px;
+  padding-inline: 0.5rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 400;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  touch-action: manipulation;
+}
+.goto .goto-mark button:active {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.goto .goto-mark .goto-mark-one {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+}
+.goto .goto-mark div button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--accent);
+}
+.where [lang='ar'] {
+  font-size: 1.125rem;
+}
+/* عنوان بخشی از متن که این فراز در آن است؛ زیر نام متن و با فاصله از آن، تا جدا خوانده شود */
+.where-part {
+  flex-basis: 100%;
+  margin-top: 0.625rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ——— دربارهٔ متن ——— */
+
+.about {
+  position: relative;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+  animation: appear 0.3s ease-out;
+}
+.about-head {
+  padding-top: 2.5rem;
+  text-align: center;
+}
+.about-head h1 {
+  color: var(--accent);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+/* مشخصات متن: برچسب کم‌رنگ و مقدار روبه‌رویش */
+.about-facts {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+.about-facts dt,
+.about-facts small {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.about-intro {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.about h2 {
+  margin: 2.25rem 0 0.25rem;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.about-parts {
+  list-style: none;
+  padding: 0;
+}
+.about-parts li,
+.about-qa {
+  border-bottom: 1px solid var(--rule);
+}
+/* هر بخش دکمه است: متن را از اولین فراز همان بخش باز می‌کند */
+.about-parts button {
+  width: 100%;
+  padding-block: 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  text-align: start;
+}
+.part-text {
+  grid-column: 1 / -1;
+  text-wrap: pretty;
+}
+.about-qa summary {
+  min-height: 3.25rem;
+  padding-block: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.about-qa summary::-webkit-details-marker {
+  display: none;
+}
+.about-qa summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: auto 0.25rem;
+  border: solid var(--soft);
+  border-width: 0 1.75px 1.75px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s;
+}
+.about-qa[open] summary {
+  color: var(--accent);
+}
+.about-qa[open] summary::after {
+  rotate: -135deg;
+}
+/* فصل متن بلند: عنوان و کنارش این‌که کدام فرازهاست؛ بخش‌هایش کمی تو می‌روند */
+.about-section summary > span:first-child {
+  flex: 1;
+}
+.about-section summary {
+  gap: 0.5rem;
+}
+.about-section summary .part-range {
+  flex: none;
+}
+.about-section summary::after {
+  margin-inline-start: 0;
+}
+.about-section .about-parts {
+  padding-inline-start: 0.875rem;
+  border-inline-start: 2px solid var(--rule);
+}
+.about-section .about-parts li:last-child {
+  border-bottom: 0;
+}
+.about-qa > div {
+  padding-bottom: 1rem;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.about-qa p + p {
+  margin-top: 0.5em;
+}
+.about-read {
+  display: block;
+  min-height: 3rem;
+  margin: 2.5rem auto 0;
+  padding-inline: 2.25rem;
+  color: var(--bg);
+  font-weight: 600;
+  background: var(--accent);
+  border-radius: 1.5rem;
+}
+.about-failed {
+  margin-top: 3rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.about-failed button {
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  color: var(--accent);
+}
+.failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.failed button {
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .pieces button:hover .piece-name {
+    color: var(--accent);
+  }
+  .piece-about:hover,
+  .theme-button:hover {
+    color: var(--accent);
+  }
+  .resume:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .back:hover,
+  .where-button:hover,
+  .listen[data-state='off']:hover {
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ——— آنچه فقط نهج‌البلاغه دارد ——— */
+
+/* خطبه‌ها، نامه‌ها، حکمت‌ها */
+.kinds {
+  max-width: 28rem;
+  margin: 1rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.kinds button {
+  min-height: 3rem;
+  color: var(--soft);
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s;
+}
+.kinds small {
+  font-size: 0.8125rem;
+}
+.kinds [aria-selected='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+/* سخن راوی و توضیح سید رضی؛ سخن امام نیست. */
+.word.narration {
+  color: var(--soft);
+}
+/* متنی که هنوز معنی ندارد */
+.pieces .unready {
+  color: var(--soft);
+}

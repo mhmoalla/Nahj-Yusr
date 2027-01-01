@@ -1,0 +1,6 @@
+import type { GuideTopic } from './Guide'
+
+/** فقط تغییرهای مهم، با یک تیتر کوتاه؛ تازه‌ترین اول. */
+export const changes: { date: string; items: { text: string; help?: GuideTopic }[] }[] = [
+  { date: '2027-01-01', items: [{ text: 'شروع نهج‌البلاغه یُسر', help: 'meaning' }] },
+]
